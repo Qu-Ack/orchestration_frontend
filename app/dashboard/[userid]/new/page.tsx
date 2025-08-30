@@ -7,6 +7,33 @@ export default function New() {
   function handleChoice(choice: string) {
     setDeploymentType(choice);
   }
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+
+    const name = data.get("name") as string;
+    const repo = data.get("repo") as string;
+    const branch = data.get("branch") as string;
+
+    const body = {
+      name,
+      repo,
+      branch,
+    };
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/v2/deployment/validate`,
+        {
+          method: "POST",
+          body: JSON.stringify(body),
+        },
+      );
+
+      if (!response.ok) {
+        // set error
+      }
+    } catch (err) {}
+  }
 
   return (
     <div className="flex flex-col items-center">
@@ -14,6 +41,7 @@ export default function New() {
       <div className="h-[70%] flex justify-center">
         <RenderFormBasedOnDeploymentType
           deploymentType={deploymentType}
+          handleSubmit={handleSubmit}
         ></RenderFormBasedOnDeploymentType>
       </div>
     </div>
@@ -22,14 +50,16 @@ export default function New() {
 
 function RenderFormBasedOnDeploymentType({
   deploymentType,
+  handleSubmit,
 }: {
   deploymentType: string;
+  handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }) {
   switch (deploymentType) {
     case "next":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DefaultForm></DefaultForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for{" "}
             <span className="font-bold">next.config.*</span> file in your root
@@ -39,7 +69,7 @@ function RenderFormBasedOnDeploymentType({
     case "golang":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DefaultForm></DefaultForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for <span className="font-bold">go.mod</span>{" "}
             file in your root
@@ -49,7 +79,7 @@ function RenderFormBasedOnDeploymentType({
     case "node":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DefaultForm></DefaultForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for{" "}
             <span className="font-bold">package.json</span> file in your root
@@ -59,7 +89,7 @@ function RenderFormBasedOnDeploymentType({
     case "next_prisma":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DefaultForm></DefaultForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for{" "}
             <span className="font-bold">prisma/schema.prisma </span> file in
@@ -70,7 +100,7 @@ function RenderFormBasedOnDeploymentType({
     case "docker_file":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DockerForm></DockerForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for{" "}
             <span className="font-bold">Dockerfile</span> in your root
@@ -80,7 +110,7 @@ function RenderFormBasedOnDeploymentType({
     case "docker_compose":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DockerForm></DockerForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for{" "}
             <span className="font-bold">docker-compose.yml</span> in your root
@@ -90,7 +120,7 @@ function RenderFormBasedOnDeploymentType({
     case "vite_react":
       return (
         <div className="flex flex-col w-[100%] flex-wrap">
-          <DefaultForm></DefaultForm>
+          <DefaultForm handleSubmit={handleSubmit}></DefaultForm>
           <h1>
             Service will search for{" "}
             <span className="font-bold">vite.config.* </span> file in your root
@@ -102,65 +132,40 @@ function RenderFormBasedOnDeploymentType({
   }
 }
 
-function DockerForm() {
+function DefaultForm({
+  handleSubmit,
+}: {
+  handleSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+}) {
   return (
-    <form className="flex flex-col gap-5 mt-10 mb-10 w-[100%]">
+    <form className="flex flex-col gap-5 mt-10 mb-10" onSubmit={handleSubmit}>
       <input
         type="text"
         name="name"
         id="name"
-        className="input-form"
+        className="input-form w-full"
         placeholder="name"
       />
       <input
         type="text"
         name="repo"
         id="repo"
-        className="input-form"
+        className="input-form w-full"
         placeholder="clone url"
       />
       <input
         type="text"
         name="branch"
         id="branch"
-        className="input-form"
+        className="input-form w-full"
         placeholder="repo branch"
       />
-    </form>
-  );
-}
-
-function DefaultForm() {
-  return (
-    <form className="flex flex-col gap-5 mt-10 mb-10 w-[100%]">
-      <input
-        type="text"
-        name="name"
-        id="name"
-        className="input-form"
-        placeholder="name"
-      />
-      <input
-        type="text"
-        name="repo"
-        id="repo"
-        placeholder="clone url"
-        className="input-form"
-      />
-      <input
-        type="text"
-        name="branch"
-        id="branch"
-        placeholder="repo branch"
-        className="input-form"
-      />
-      <input
-        type="text"
-        name="file_path"
-        id="file_path"
-        className="input-form"
-        placeholder="entry point for your project"
-      />
+      <button
+        type="submit"
+        className="hover:bg-yellow-300 hover:text-black p-3 cursor-pointer"
+      >
+        Start
+      </button>
     </form>
   );
 }
