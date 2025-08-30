@@ -4,32 +4,32 @@ import "./globals.css";
 import AuthGuard from "@/components/AuthGaurd";
 
 const geistSans = Geist({
-	variable: "--font-geist-sans",
-	subsets: ["latin"],
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
-	subsets: ["latin"],
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-	title: "Orchestration",
-	description: "Service to manage your orchestration",
+  title: "Orchestration",
+  description: "Service to manage your orchestration",
 };
 
 export default function RootLayout({
-	children,
+  children,
 }: Readonly<{
-	children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
-	return (
-		<html lang="en">
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-			>
-				<AuthGuard>{children}</AuthGuard>
-			</body>
-		</html>
-	);
+  return (
+    <html lang="en">
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased h-[100vh]`}
+      >
+        <AuthGuard>{children}</AuthGuard>
+      </body>
+    </html>
+  );
 }
